@@ -13,6 +13,9 @@
 .set CTRL_SPAN_BIT, BIT23
 
 ASM_FUNC (_ModuleEntryPoint)
+  // Keep the previous stage x0 (FDT pointer) in callee-saved x19
+  mov   x19, x0
+
   // Do Platform Specific Initialization
   bl    ASM_PFX (PlatformAssemblyInitialize)
 
@@ -49,6 +52,10 @@ ASM_PFX (MainEntryPoint):
 0:stp   x3, x3, [x0], #16
   cmp   x0, x2
   b.lt  0b
+
+  // Stack is live: publish the saved entry x0 for SecMain
+  ldr   x1, =ASM_PFX (gSecEntryArg0)
+  str   x19, [x1]
 
   // Set Jump Location
   ldr   x0, =ASM_PFX (SecEntry)

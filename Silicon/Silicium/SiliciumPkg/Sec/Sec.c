@@ -18,6 +18,12 @@
 
 #include "Sec.h"
 
+//
+// x0 the previous stage entered with (FDT physical address); written by ModuleEntryPoint.S
+// after the stack is set up. Only its value is forwarded; it is never dereferenced here.
+//
+UINT64 gSecEntryArg0 = 0;
+
 #ifndef MDEPKG_NDEBUG
 STATIC
 VOID
@@ -129,6 +135,10 @@ SecMain (VOID)
   if (EFI_ERROR (Status)) {
     return;
   }
+
+  // Publish the entry argument (FDT address) for UniXNURamDiskDxe
+  BuildGuidDataHob (&gSiliciumEntryArgHobGuid, &gSecEntryArg0, sizeof (gSecEntryArg0));
+  DEBUG ((EFI_D_WARN, "SEC: entry x0 = 0x%lx\n", gSecEntryArg0));
 
   // Run Library Cconstructors
   ProcessLibraryConstructorList ();
